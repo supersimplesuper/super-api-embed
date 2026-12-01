@@ -1,10 +1,8 @@
-import type { JestConfigWithTsJest } from "ts-jest";
+import { createDefaultEsmPreset, type JestConfigWithTsJest } from "ts-jest";
 
 const config: JestConfigWithTsJest = {
-  preset: "ts-jest/presets/default-esm",
+  ...createDefaultEsmPreset(),
   testEnvironment: "jsdom",
-  globals: { "ts-jest": { useESM: true } },
-  extensionsToTreatAsEsm: [".ts"],
 };
 
 export default config;
