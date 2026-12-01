@@ -447,8 +447,8 @@ describe("Embed", () => {
       // Before the timeout fires, the callback must not have been called
       expect(onLoadError).not.toHaveBeenCalled();
 
-      // Advance timers to trigger the 3 second timeout
-      jest.advanceTimersByTime(3000);
+      // Advance timers to trigger the 6 second timeout
+      jest.advanceTimersByTime(6000);
 
       expect(onLoadError).toHaveBeenCalledTimes(1);
 
@@ -487,8 +487,8 @@ describe("Embed", () => {
       // At this point the flag should be set
       expect(localEmbed.embedSuccessfullyInitialized).toBe(true);
 
-      // Advance timers past the 3 second window
-      jest.advanceTimersByTime(3000);
+      // Advance timers past the 6 second window
+      jest.advanceTimersByTime(6000);
 
       // onLoadError should never be called
       expect(onLoadError).not.toHaveBeenCalled();

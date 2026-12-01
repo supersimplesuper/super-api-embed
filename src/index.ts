@@ -185,7 +185,7 @@ export class Embed {
         } else {
           log.info("Detected successful embed load");
         }
-      }, 3000);
+      }, 6000);
     });
 
     // Setup the loader element, this is displayed before the iFrame is ready
