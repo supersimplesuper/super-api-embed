@@ -447,8 +447,8 @@ describe("Embed", () => {
       // Before the timeout fires, the callback must not have been called
       expect(onLoadError).not.toHaveBeenCalled();
 
-      // Advance timers to trigger the 6 second timeout
-      jest.advanceTimersByTime(6000);
+      // Advance timers to trigger the 3 second default timeout
+      jest.advanceTimersByTime(3000);
 
       expect(onLoadError).toHaveBeenCalledTimes(1);
 
@@ -487,8 +487,8 @@ describe("Embed", () => {
       // At this point the flag should be set
       expect(localEmbed.embedSuccessfullyInitialized).toBe(true);
 
-      // Advance timers past the 6 second window
-      jest.advanceTimersByTime(6000);
+      // Advance timers past the 3 second window
+      jest.advanceTimersByTime(3000);
 
       // onLoadError should never be called
       expect(onLoadError).not.toHaveBeenCalled();
@@ -497,6 +497,101 @@ describe("Embed", () => {
       expect(loglevel.info).toHaveBeenCalledWith(
         "Detected successful embed load",
       );
+    });
+
+    it("waits for a longer custom loadTimeoutMs before calling onLoadError", () => {
+      const container = window.document.createElement("div");
+      const onLoadError = jest.fn();
+
+      new Embed({
+        element: container,
+        url: "https://www.example.com/",
+        loadTimeoutMs: 10000,
+        onLoadError,
+      });
+
+      fireEvent.load(within(container).getByTestId("iframe"));
+
+      jest.advanceTimersByTime(6000);
+      expect(onLoadError).not.toHaveBeenCalled();
+
+      jest.advanceTimersByTime(3999);
+      expect(onLoadError).not.toHaveBeenCalled();
+
+      jest.advanceTimersByTime(1);
+      expect(onLoadError).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([0, -1, NaN])(
+      "falls back to the 3000ms default when loadTimeoutMs is %p",
+      (loadTimeoutMs) => {
+        const container = window.document.createElement("div");
+        const onLoadError = jest.fn();
+
+        new Embed({
+          element: container,
+          url: "https://www.example.com/",
+          loadTimeoutMs,
+          onLoadError,
+        });
+
+        fireEvent.load(within(container).getByTestId("iframe"));
+
+        jest.advanceTimersByTime(2999);
+        expect(onLoadError).not.toHaveBeenCalled();
+
+        jest.advanceTimersByTime(1);
+        expect(onLoadError).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it.each([Infinity, 40000])(
+      "clamps loadTimeoutMs of %p to the 30000ms maximum",
+      (loadTimeoutMs) => {
+        const container = window.document.createElement("div");
+        const onLoadError = jest.fn();
+
+        new Embed({
+          element: container,
+          url: "https://www.example.com/",
+          loadTimeoutMs,
+          onLoadError,
+        });
+
+        fireEvent.load(within(container).getByTestId("iframe"));
+
+        jest.advanceTimersByTime(29999);
+        expect(onLoadError).not.toHaveBeenCalled();
+
+        jest.advanceTimersByTime(1);
+        expect(onLoadError).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it("does not call onLoadError when LOADED is received before a custom loadTimeoutMs", () => {
+      const container = window.document.createElement("div");
+      const onLoadError = jest.fn();
+
+      const localEmbed = new Embed({
+        element: container,
+        url: "https://www.example.com/",
+        loadTimeoutMs: 10000,
+        onLoadError,
+      });
+
+      fireEvent.load(within(container).getByTestId("iframe"));
+
+      // Loaded after the default 3s window but before the custom one
+      jest.advanceTimersByTime(8000);
+      postMessage({
+        kind: MESSAGE_KIND.LOADED,
+        data: null,
+      });
+
+      expect(localEmbed.embedSuccessfullyInitialized).toBe(true);
+
+      jest.advanceTimersByTime(20000);
+      expect(onLoadError).not.toHaveBeenCalled();
     });
   });
 });
