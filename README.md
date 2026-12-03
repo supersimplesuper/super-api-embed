@@ -52,15 +52,15 @@ const embed = new Embed({
 
 The `Embed` class can be invoked with the following parameters:
 
-| Name                | Description                                                                                                                                        | Required | Example                                    |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------ |
-| element             | The DOM node you want to place the embed into. Any content in this node will be removed                                                            | Yes      | `document.getElementById("myEmbed")`       |
-| extraAllowedOrigins | By default the embed will only accept messages from origin https://api.superapi.com.au - if required, you can pass extra allowed origins here      | No       | `['https://www.example.com']`              |
-| loaderClass         | An optional class that can be added to the loader element which is shown when the embed is initializing. Use this to customise the loader.         | No       | `.myLoader`                                |
-| loadTimeoutMs       | Optional. How long to wait (in milliseconds) after the iFrame loads before `onLoadError` fires. Defaults to `6000`; invalid values use the default | No       | `10000`                                    |
-| onLoadError         | An optional callback that will fire if the embed cannot load SuperAPI due to an error                                                              | No       | `() => { console.log('Error detected!') }` |
-| url                 | The SuperAPI URL that has been signed, this will then be loaded                                                                                    | Yes      | `https://example.com`                      |
-| createLoader        | A function that creates the element which is shown when loading the iFrame                                                                         | No       | `() => document.createElement("div");`     |
+| Name                | Description                                                                                                                                                                                                 | Required | Example                                    |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------ |
+| element             | The DOM node you want to place the embed into. Any content in this node will be removed                                                                                                                     | Yes      | `document.getElementById("myEmbed")`       |
+| extraAllowedOrigins | By default the embed will only accept messages from origin https://api.superapi.com.au - if required, you can pass extra allowed origins here                                                               | No       | `['https://www.example.com']`              |
+| loaderClass         | An optional class that can be added to the loader element which is shown when the embed is initializing. Use this to customise the loader.                                                                  | No       | `.myLoader`                                |
+| loadTimeoutMs       | How long to wait (in milliseconds) after the iFrame loads before `onLoadError` fires. Defaults to `3000`, max `30000` (larger values and `Infinity` are clamped to `30000`; invalid values use the default) | No       | `10000`                                    |
+| onLoadError         | An optional callback that will fire if the embed cannot load SuperAPI due to an error                                                                                                                       | No       | `() => { console.log('Error detected!') }` |
+| url                 | The SuperAPI URL that has been signed, this will then be loaded                                                                                                                                             | Yes      | `https://example.com`                      |
+| createLoader        | A function that creates the element which is shown when loading the iFrame                                                                                                                                  | No       | `() => document.createElement("div");`     |
 
 Once the loader has been setup you can then interact with returned instance of the embed.
 
@@ -77,7 +77,7 @@ finished loading.
 
 In the rare case that the embed fails to load SuperAPI content we provide a callback, `onLoadError`, which will fire shortly after the content fails to load. This will handle scenarios where expired onboarding sessions are loaded, incorrect signing is applied to the embed URL or a network failure means the embed cannot be loaded or initialised.
 
-By default `onLoadError` fires if the embed has not finished loading 6000ms after the iFrame loads. If a connection needs longer than that, you can pass the optional `loadTimeoutMs` option (in milliseconds, for example `loadTimeoutMs: 10000`) to change how long to wait before the error is reported. Values that are not a finite number above zero are ignored and the default is used.
+By default `onLoadError` fires if the embed has not finished loading 3000ms after the iFrame loads. If a connection needs longer than that, you can pass the optional `loadTimeoutMs` option (in milliseconds, for example `loadTimeoutMs: 10000`) to change how long to wait before the error is reported. The maximum is `30000`; larger values and `Infinity` are clamped to it. Values that are not a number above zero (0, negative, NaN) are ignored and the default is used.
 
 ### Events
 

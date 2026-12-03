@@ -105,7 +105,10 @@ const defaultAllowedOrigins = ["https://api.superapi.com.au"];
 
 // How long (in milliseconds) after the iFrame `load` event we wait for the
 // embed to report that it has loaded before treating it as a load failure.
-const DEFAULT_LOAD_TIMEOUT_MS = 6000;
+const DEFAULT_LOAD_TIMEOUT_MS = 3000;
+
+// The longest load timeout we accept; anything larger is clamped to this.
+const MAX_LOAD_TIMEOUT_MS = 30000;
 
 // Controls the kind of options that we're allowed to pass into the embed to
 // configure it.
@@ -177,14 +180,12 @@ export class Embed {
     this.iframe.style.overflow = "hidden";
     this.iframe.allow = "fullscreen; clipboard-read; clipboard-write";
 
-    // Anything that is not a finite number above zero (0, negative, NaN,
-    // Infinity) would fire the error almost immediately, so use the default.
+    // Invalid values (not a number, NaN, 0 or negative) use the default.
+    // Infinity and anything above the maximum are clamped to the maximum.
     const configuredTimeout = this.options.loadTimeoutMs;
     const loadTimeoutMs =
-      typeof configuredTimeout === "number" &&
-      Number.isFinite(configuredTimeout) &&
-      configuredTimeout > 0
-        ? configuredTimeout
+      typeof configuredTimeout === "number" && configuredTimeout > 0
+        ? Math.min(configuredTimeout, MAX_LOAD_TIMEOUT_MS)
         : DEFAULT_LOAD_TIMEOUT_MS;
 
     this.iframe.addEventListener("load", () => {
