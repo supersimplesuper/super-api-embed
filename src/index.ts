@@ -136,14 +136,13 @@ export class Embed {
 
   // Track the responsiveness timer, if this is fired then we assume a problem
   // with loading the embed.
-  responsiveTimer: ReturnType<typeof setTimeout> | null;
+  responsiveTimer?: ReturnType<typeof setTimeout>;
 
   // Track if the embed has successfully loaded. Set to true when the
   embedSuccessfullyInitialized: boolean;
 
   constructor(options: Options) {
     this.embedSuccessfullyInitialized = false;
-    this.responsiveTimer = null;
     this.options = options;
 
     log.info(`Creating embed wrapper on element with URL: ${this.options.url}`);
@@ -173,6 +172,8 @@ export class Embed {
     this.iframe.allow = "fullscreen; clipboard-read; clipboard-write";
 
     this.iframe.addEventListener("load", () => {
+      // load fires again on in-iframe navigation, so only keep the latest timer
+      clearTimeout(this.responsiveTimer);
       this.responsiveTimer = setTimeout(() => {
         if (
           this.embedSuccessfullyInitialized === false &&
@@ -216,6 +217,7 @@ export class Embed {
   public teardown() {
     log.info(`Removing embed wrapper for: ${this.options.url}`);
     window.removeEventListener("message", this.handleMessageBound);
+    clearTimeout(this.responsiveTimer);
     this.options.element.innerHTML = "";
     this.bus.removeAllListeners();
   }
