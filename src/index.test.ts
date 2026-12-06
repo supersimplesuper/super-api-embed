@@ -498,5 +498,45 @@ describe("Embed", () => {
         "Detected successful embed load",
       );
     });
+
+    it("does not call onLoadError after the embed is torn down", () => {
+      const container = window.document.createElement("div");
+      const onLoadError = jest.fn();
+
+      const localEmbed = new Embed({
+        element: container,
+        url: "https://www.example.com/",
+        onLoadError,
+      });
+
+      fireEvent.load(within(container).getByTestId("iframe"));
+
+      localEmbed.teardown();
+
+      jest.advanceTimersByTime(6000);
+
+      expect(onLoadError).not.toHaveBeenCalled();
+    });
+
+    it("calls onLoadError once when the iframe loads more than once", () => {
+      const container = window.document.createElement("div");
+      const onLoadError = jest.fn();
+
+      new Embed({
+        element: container,
+        url: "https://www.example.com/",
+        onLoadError,
+      });
+
+      const iframe = within(container).getByTestId("iframe");
+
+      fireEvent.load(iframe);
+      jest.advanceTimersByTime(1000);
+      fireEvent.load(iframe);
+
+      jest.advanceTimersByTime(6000);
+
+      expect(onLoadError).toHaveBeenCalledTimes(1);
+    });
   });
 });
